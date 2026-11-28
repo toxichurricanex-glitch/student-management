@@ -6,14 +6,49 @@ from tkinter import messagebox
 window = ctk.CTk()
 window.geometry("720x520")
 window.title("Student Management System")
+#----------------------------------------------------------------------------------------------------------------------- Class
+class Student:
+    def __init__(self, name, age, grade_level, section, lrn):
+        self.name = name
+        self.age = age
+        self.grade_level = grade_level
+        self.section = section
+        self.lrn = lrn
+
+students = []
+student_labels = []
 #----------------------------------------------------------------------------------------------------------------------- Functions
 def home():
+    enrollees_screen.pack_forget()
     enroll_screen.pack_forget()
     home_screen.pack()
 
 def enroll():
+    enrollees_screen.pack_forget()
     home_screen.pack_forget()
     enroll_screen.pack()
+
+def enrollees():
+    home_screen.pack_forget()
+    enroll_screen.pack_forget()
+    enrollees_screen.pack()
+
+    for student in student_labels:
+        student.destroy()
+
+    student_labels.clear()
+    
+    row = 1
+    for student in students:
+        student_info = ctk.CTkLabel(enrollees_screen, text = f"Name: {student.name}\n"
+                                                             f"Age: {student.age}\n"
+                                                             f"Grade Level: {student.grade_level}\n"
+                                                             f"Section: {student.section}\n"
+                                                             f"LRN: {student.lrn}")
+        student_info.grid(row = row, column = 0, sticky = "w")
+        student_labels.append(student_info)
+        row += 1
+
 
 
 #----------------------------------------------------------------------------------------------------------------------- Navigation Frame
@@ -26,6 +61,8 @@ home_button.grid(row = 0, column = 0, padx = 15, pady = 15)
 enroll_button = ctk.CTkButton(navigation_frame, text = "Enroll a student", command = enroll)
 enroll_button.grid(row = 1, column = 0)
 
+enrollees_button = ctk.CTkButton(navigation_frame, text = "Enrollees", command = enrollees)
+enrollees_button.grid(row = 2, column = 0, pady = 15, padx = 15)
 
 #----------------------------------------------------------------------------------------------------------------------- Content Frame
 content_frame = ctk.CTkFrame(window)
@@ -127,10 +164,24 @@ def enroll_student():
             grade_level_entry.delete(0, "end")
             return
 #--------------------------------------------------------------------------------------------------------------------------------
-        try:
-            lrn = int(lrn)
 
-        except ValueError:
+        if age < 0:
+            messagebox.showwarning(
+                "Enrolling Failed",
+                "Age cannot be negative."
+            )
+            age_entry.delete(0, "end")
+            return
+
+        if grade_level <= 6:
+            messagebox.showwarning(
+                "Enrolling Failed",
+                "This is a highschool, please make sure your inputs are correct."
+            )
+            grade_level_entry.delete(0, "end")
+            return
+
+        if not lrn.isdigit():
             messagebox.showwarning(
                 "Enrolling Failed",
                 "LRN must be integer."
@@ -138,19 +189,24 @@ def enroll_student():
             lrn_entry.delete(0, "end")
             return
 
+        if len(lrn) != 12:
+            messagebox.showwarning(
+                "Enrolling Failed",
+                "Please ensure that the LRN is correct."
+            )
+            lrn_entry.delete(0, "end")
+            return
 
-
-#-------------------------------------------------------------------------------------------------------------------------------------
-
-
-#   CONTINUE TO FINISH HERE
-
-
-#--------------------------------------------------------------------------------------------------------------------------------
-
-
-
-
+        students.append(Student(name, age, grade_level, section, lrn))
+        messagebox.showinfo(
+            "Enrolling Success",
+            f"{name} is Enrolled! Congratulations."
+        )
+        name_entry.delete(0, "end")
+        age_entry.delete(0, "end")
+        grade_level_entry.delete(0, "end")
+        section_entry.delete(0, "end")
+        lrn_entry.delete(0, "end")
 
 
 enroll_header = ctk.CTkLabel(enroll_screen, text = "Enroll a New Student", font = ("Times new Roman", 50, "bold"))
@@ -158,7 +214,7 @@ enroll_header.grid(row = 0, column = 0, columnspan = 3, padx = 15, sticky = "w")
 
 name_label = ctk.CTkLabel(enroll_screen, text = "Name:", font = ("Arial", 16))
 age_label = ctk.CTkLabel(enroll_screen, text = "Age:", font = ("Arial", 16))
-grade_level = ctk.CTkLabel(enroll_screen, text = "Grade Level:", font = ("Arial", 16))
+grade_level_label = ctk.CTkLabel(enroll_screen, text = "Grade Level:", font = ("Arial", 16))
 section_label = ctk.CTkLabel(enroll_screen, text = "Section:", font = ("Arial", 16))
 lrn_label = ctk.CTkLabel(enroll_screen, text = "LRN:", font = ("Arial", 16))
 
@@ -170,7 +226,7 @@ lrn_entry = ctk.CTkEntry(enroll_screen)
 
 name_label.grid(row = 1, column = 0)
 age_label.grid(row = 2, column = 0)
-grade_level.grid(row = 3, column = 0)
+grade_level_label.grid(row = 3, column = 0)
 section_label.grid(row = 4, column = 0)
 lrn_label.grid(row = 5, column = 0)
 
@@ -184,7 +240,14 @@ enroll_student_button = ctk.CTkButton(enroll_screen, text = "Enroll Student", co
 enroll_student_button.grid(row = 6, column = 0, columnspan = 2, sticky = "we", padx = 30, pady = 15)
 
 
+#- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     - enrollees screen
+enrollees_screen = ctk.CTkFrame(content_frame)
+
+enrollees_header = ctk.CTkLabel(enrollees_screen, text = "Enrolled Students", font = ("Times new Roman", 64, "bold"))
+enrollees_header.grid(row = 0, column = 0, columnspan = 3)
+
+
+
+
+
 window.mainloop()
-
-
-# Transferring it into customtkinter for modernized look
