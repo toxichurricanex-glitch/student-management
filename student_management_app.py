@@ -31,13 +31,14 @@ def home():
 def enroll():
     enrollees_screen.pack_forget()
     home_screen.pack_forget()
-    enroll_screen.pack()
+    enroll_screen.pack(fill = "both", expand = True)
 
 
 def enrollees():
     home_screen.pack_forget()
     enroll_screen.pack_forget()
-    enrollees_screen.pack()
+    enrollees_screen.pack(fill = "both", expand = True)
+
 
     for student in student_labels:
         student.destroy()
@@ -46,11 +47,13 @@ def enrollees():
 
     row = 1
     for student in students:
-        student_info = ctk.CTkLabel(enrollees_screen, text=f"Name: {student.name}\n"
+        student_info = ctk.CTkLabel(enrollees_scrollable_frame, text=f"Name: {student.name}\n"
                                                            f"Age: {student.age}\n"
                                                            f"Grade Level: {student.grade_level}\n"
                                                            f"Section: {student.section}\n"
-                                                           f"LRN: {student.lrn}")
+                                                           f"LRN: {student.lrn}",
+                                    justify = "left")
+
         student_info.grid(row=row, column=0, sticky="w")
         student_labels.append(student_info)
         row += 1
@@ -117,12 +120,12 @@ home_label = ctk.CTkLabel(home_screen, text="\n\n\nFeatures:\n"
                                             "Enroll students\n"
                                             "View student's information\n\n"
                                             "SOON! Features:\n"
-                                            "Edit student's information", font=("Arial", 12, "bold"))
+                                            "Edit student's information", font=("Arial", 12, "bold"),
+                          justify = "left")
 home_label.grid(row=4, column=0, sticky="w", padx=15)
 
 # - -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     - enrolling screen
 enroll_screen = ctk.CTkFrame(content_frame)
-
 
 def enroll_student():
     name = name_entry.get().strip()
@@ -204,7 +207,7 @@ def enroll_student():
         students.append(Student(name, age, grade_level, section, lrn))
         messagebox.showinfo(
             "Enrolling Success",
-            f"{name} is Enrolled! Congratulations."
+            f"{name.title()} is Enrolled! Congratulations."
         )
         name_entry.delete(0, "end")
         age_entry.delete(0, "end")
@@ -245,10 +248,16 @@ enroll_student_button.grid(row=6, column=0, columnspan=2, sticky="we", padx=30, 
 
 # - -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     -    -- -     - enrollees screen
 enrollees_screen = ctk.CTkFrame(content_frame)
+enrollees_screen.grid_rowconfigure(1, weight=1)
+enrollees_screen.grid_columnconfigure(0, weight=1)
 
 enrollees_header = ctk.CTkLabel(enrollees_screen, text="Enrolled Students", font=("Times new Roman", 64, "bold"))
 enrollees_header.grid(row=0, column=0, columnspan=3)
 
+enrollees_scrollable_frame = ctk.CTkScrollableFrame(enrollees_screen)
+enrollees_scrollable_frame.grid(row=1, column=0, sticky="nsew", padx = 10, pady = 15)
+
 window.mainloop()
 
-#Added a scrollbar for home screen
+
+#added scrollable frame for enrollees screen
